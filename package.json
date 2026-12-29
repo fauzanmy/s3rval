@@ -1,0 +1,17 @@
+{
+  "name": "s3rval",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run build:css && npm run build:js",
+    "build:css": "tailwindcss -i ./resources/css/app.css -o ./public/assets/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./resources/css/app.css -o ./public/assets/css/app.css --watch",
+    "build:js": "esbuild resources/js/app.js resources/js/theme.js --bundle --minify --target=es2020 --outdir=public/assets/js",
+    "watch:js": "esbuild resources/js/app.js resources/js/theme.js --bundle --target=es2020 --outdir=public/assets/js --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.0.0"
+  }
+}

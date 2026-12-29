@@ -1,0 +1,45 @@
+/*
+ * s3rval — application styles, taking only what is needed from the Tailmind 0.2.0 template (MIT, Fauzan My).
+ * Change colours in theme/semantic.css; components follow those tokens.
+ */
+
+/* Classes are only scanned from views and JavaScript */
+@import "tailwindcss" source(none);
+@source "../../views";
+@source "../js";
+
+/* Dark variant: follows <html data-theme="dark"> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Tokens */
+@import "./theme/fonts.css";
+@import "./theme/tokens.css";
+@import "./theme/semantic.css";
+
+/* Base elements */
+@import "./base/reset.css" layer(base);
+
+/* Page layout */
+@import "./layout/layout.css" layer(components);
+@import "./layout/sidebar.css" layer(components);
+@import "./layout/header.css" layer(components);
+@import "./layout/page.css" layer(components);
+@import "./layout/auth.css" layer(components);
+
+/* Components */
+@import "./components/typography.css" layer(components);
+@import "./components/icon.css" layer(components);
+@import "./components/icon-button.css" layer(components);
+@import "./components/button.css" layer(components);
+@import "./components/badge.css" layer(components);
+@import "./components/alert.css" layer(components);
+@import "./components/dropdown.css" layer(components);
+@import "./components/overlay.css" layer(components);
+@import "./components/modal.css" layer(components);
+@import "./components/table.css" layer(components);
+@import "./components/data-table.css" layer(components);
+@import "./components/pagination.css" layer(components);
+@import "./components/progress.css" layer(components);
+@import "./components/media.css" layer(components);
+@import "./components/nav.css" layer(components);
+@import "./components/form.css" layer(components);

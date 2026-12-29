@@ -1,0 +1,19 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Detect the base path, to run at a domain root as well as in a subdirectory
+    RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
+    RewriteRule .* - [E=BASE:%1]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ %{ENV:BASE}/index.php [QSA,L]
+</IfModule>
+
+# Same as .user.ini, for mod_php
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 21M
+</IfModule>

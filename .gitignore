@@ -1,0 +1,19 @@
+# Secret configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build output
+/public/assets/css/app.css
+/public/assets/js/app.js
+/public/assets/js/theme.js
+/dist/
+
+# Runtime
+/storage/cache/*
+/storage/logs/*
+!/storage/**/.gitkeep

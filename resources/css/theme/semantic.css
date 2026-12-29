@@ -1,0 +1,182 @@
+/**
+ * Semantic color tokens: colors are named by role, not by hue.
+ * Components only use these, so dark mode and re-branding only change the values here.
+ *
+ * s3rval palette, from the coat of a serval: gold #CEA563, near-black spots, warm cream neutrals.
+ * Gold is too light for text or white labels on it: use text-link for gold text and on-primary on gold fills.
+ *
+ * To re-brand, change the values in :root and [data-theme="dark"].
+ * Keep the names, so every component follows.
+ *
+ * Utilities:
+ *   bg-bg, bg-surface, bg-surface-raised, bg-surface-muted
+ *   text-primary, text-secondary, text-muted, text-disabled   (text colors)
+ *   border (default color), border-strong, divide-border, outline-focus-ring
+ *   bg-brand, bg-primary, hover:bg-primary-hover, bg-primary-subtle, text-on-primary, text-link
+ *   bg-accent, text-on-accent
+ *   bg-danger (solid), text-on-danger (text on solid), bg-danger-subtle, text-danger (readable text);
+ *   same for success, warning, info
+ *   hover:bg-hover-overlay, bg-selected, bg-overlay
+ *
+ * Note: text-primary is the main text color. For brand-colored text use text-link or text-brand.
+ *
+ * Part of the Tailmind UI system.
+ * (c) Tailmind — MIT License. See the LICENSE file for details.
+ */
+
+@layer base {
+	/* [data-theme="light"] also works on any element, e.g. a light preview inside a dark page */
+	:root,
+	[data-theme="light"] {
+		color-scheme: light;
+
+		/* Surface */
+		--bg: oklch(97.38% 0.0086 84.57);                  /* #F9F6F0 · page, sidebar, header */
+		--surface: oklch(100.00% 0.0000 0.00);            /* #FFFFFF · main panel, card, table */
+		--surface-raised: oklch(100.00% 0.0000 0.00);     /* #FFFFFF · dropdown, popover, modal */
+		--surface-muted: oklch(95.35% 0.0131 82.40);       /* #F4EFE6 · secondary area, table head, input */
+
+		/* Text */
+		--text-primary: oklch(28.08% 0.0167 74.94);      /* #2E2820 · body text */
+		--text-secondary: oklch(40.67% 0.0242 77.00);    /* #51483B · icons, supporting text */
+		--text-muted: oklch(49.48% 0.0283 77.20);        /* #6B6050 · placeholder, caption, label */
+		--text-disabled: oklch(70.33% 0.0256 79.69);     /* #A89E8E · disabled controls */
+
+		/* Border */
+		--border: oklch(89.70% 0.0208 81.78);            /* #E4DCCE · default border, divider */
+		--border-strong: oklch(59.59% 0.0333 78.60);     /* #8A7D69 · input, strong divider (3:1) */
+		--focus-ring: oklch(53.03% 0.0933 76.97);        /* #8A6424 · focus outline */
+
+		/* Brand / primary */
+		--brand: oklch(74.51% 0.0970 78.32);             /* #CEA563 · logo, brand mark */
+		--primary: oklch(74.51% 0.0970 78.32);           /* #CEA563 · button */
+		--primary-hover: oklch(69.30% 0.1004 77.30);     /* #BF9450 · button hover */
+		--primary-subtle: oklch(95.73% 0.0216 83.26);    /* #F8F0E1 · active menu, selected, badge */
+		--on-primary: oklch(23.23% 0.0247 77.20);         /* #241C10 · text on primary button */
+		--link: oklch(49.29% 0.0893 77.75);              /* #7D5A1C · links */
+
+		/* Accent */
+		--accent: oklch(31.41% 0.0305 72.57);            /* #3B2F20 · highlight */
+		--on-accent: oklch(95.73% 0.0216 83.26);         /* #F8F0E1 · text on accent */
+
+		/* Status: solid, subtle (alert/badge background), text, on- (text on solid) */
+		--success: oklch(61.28% 0.1413 146.82);           /* #3F9A4E */
+		--success-subtle: oklch(95.69% 0.0169 145.44);    /* #EAF4EA */
+		--success-text: oklch(46.38% 0.1122 145.69);      /* #27692F */
+		--on-success: oklch(17.39% 0.0086 84.56);        /* #12100C */
+		--warning: oklch(68.24% 0.1580 56.70);            /* #E07B1A */
+		--warning-subtle: oklch(95.92% 0.0250 69.44);     /* #FDEFE0 */
+		--warning-text: oklch(49.20% 0.1243 51.67);       /* #964806 */
+		--on-warning: oklch(17.39% 0.0086 84.56);        /* #12100C */
+		--danger: oklch(57.19% 0.1864 28.06);             /* #CF3B32 */
+		--danger-subtle: oklch(94.97% 0.0190 29.55);      /* #FBEAE7 */
+		--danger-text: oklch(48.50% 0.1638 28.48);        /* #A82A22 */
+		--on-danger: oklch(100.00% 0.0000 0.00);          /* #FFFFFF */
+		--info: oklch(55.32% 0.1222 254.26);              /* #3B74B8 */
+		--info-subtle: oklch(95.22% 0.0131 251.56);       /* #E9F0F8 */
+		--info-text: oklch(46.40% 0.1082 254.67);         /* #2A5A94 */
+		--on-info: oklch(100.00% 0.0000 0.00);            /* #FFFFFF */
+
+		/* Interaction & overlay */
+		--hover-overlay: rgb(0 0 0 / 5%);
+		--overlay: rgb(0 0 0 / 50%);  /* modal backdrop */
+	}
+
+	[data-theme="dark"] {
+		color-scheme: dark;
+
+		/* Surface */
+		--bg: oklch(17.98% 0.0094 75.03);                /* #14110D */
+		--surface: oklch(21.19% 0.0114 73.30);           /* #1C1813 */
+		--surface-raised: oklch(29.78% 0.0187 73.94);    /* #332C23 */
+		--surface-muted: oklch(19.46% 0.0102 67.17);     /* #181410 */
+
+		/* Text */
+		--text-primary: oklch(90.23% 0.0162 82.79);      /* #E4DED3 */
+		--text-secondary: oklch(80.73% 0.0213 81.77);    /* #C7BFB1 */
+		--text-muted: oklch(70.04% 0.0286 80.19);        /* #A89D8B */
+		--text-disabled: oklch(42.88% 0.0239 77.04);     /* #574E41 */
+
+		/* Border */
+		--border: oklch(32.53% 0.0197 76.71);            /* #3A3329 */
+		--border-strong: oklch(54.79% 0.0296 76.57);     /* #7B6F5E (3:1) */
+		--focus-ring: oklch(80.37% 0.0877 79.77);        /* #DDB97D */
+
+		/* Brand / primary */
+		--brand: oklch(74.51% 0.0970 78.32);             /* #CEA563 */
+		--primary: oklch(74.51% 0.0970 78.32);           /* #CEA563 */
+		--primary-hover: oklch(80.37% 0.0877 79.77);     /* #DDB97D */
+		--primary-subtle: oklch(28.53% 0.0289 72.96);    /* #33281A */
+		--on-primary: oklch(19.55% 0.0209 79.82);        /* #1A140A */
+		--link: oklch(80.37% 0.0877 79.77);              /* #DDB97D */
+
+		/* Accent */
+		--accent: oklch(92.00% 0.0388 83.83);            /* #F1E3C8 */
+		--on-accent: oklch(23.23% 0.0247 77.20);         /* #241C10 */
+
+		/* Status: solid, subtle (alert/badge background), text, on- (text on solid) */
+		--success: oklch(72.13% 0.1518 146.96);           /* #5BBE6A */
+		--success-subtle: oklch(28.21% 0.0494 147.86);    /* #17301B */
+		--success-text: oklch(78.59% 0.1297 147.91);      /* #7CD089 */
+		--on-success: oklch(17.39% 0.0086 84.56);        /* #12100C */
+		--warning: oklch(74.92% 0.1474 60.58);            /* #F0953E */
+		--warning-subtle: oklch(28.71% 0.0461 61.55);     /* #3B2511 */
+		--warning-text: oklch(79.85% 0.1221 62.58);       /* #F5AB66 */
+		--on-warning: oklch(17.39% 0.0086 84.56);        /* #12100C */
+		--danger: oklch(69.13% 0.1591 26.99);             /* #EE6F64 */
+		--danger-subtle: oklch(26.04% 0.0560 26.63);      /* #3B1815 */
+		--danger-text: oklch(75.88% 0.1191 26.52);        /* #F39288 */
+		--on-danger: oklch(17.39% 0.0086 84.56);         /* #12100C */
+		--info: oklch(71.02% 0.1021 253.22);              /* #73A5E0 */
+		--info-subtle: oklch(27.22% 0.0516 259.02);       /* #172740 */
+		--info-text: oklch(78.45% 0.0789 254.03);         /* #96BCEB */
+		--on-info: oklch(17.39% 0.0086 84.56);           /* #12100C */
+
+		/* Interaction & overlay */
+		--hover-overlay: rgb(255 255 255 / 6%);
+		--overlay: rgb(0 0 0 / 70%);
+	}
+}
+
+@theme inline {
+	--color-bg:                    var(--bg);
+	--color-surface:               var(--surface);
+	--color-surface-raised:        var(--surface-raised);
+	--color-surface-muted:         var(--surface-muted);
+	--text-color-primary:          var(--text-primary);
+	--text-color-secondary:        var(--text-secondary);
+	--text-color-muted:            var(--text-muted);
+	--text-color-disabled:         var(--text-disabled);
+	--color-border:                var(--border);
+	--border-color-strong:         var(--border-strong);
+	--color-border-strong:         var(--border-strong);
+	--color-focus-ring:            var(--focus-ring);
+	--color-brand:                 var(--brand);
+	--color-primary:               var(--primary);
+	--color-primary-hover:         var(--primary-hover);
+	--color-primary-subtle:        var(--primary-subtle);
+	--color-on-primary:            var(--on-primary);
+	--color-link:                  var(--link);
+	--color-accent:                var(--accent);
+	--color-on-accent:             var(--on-accent);
+	--color-success:               var(--success);
+	--color-success-subtle:        var(--success-subtle);
+	--text-color-success:          var(--success-text);
+	--color-on-success:            var(--on-success);
+	--color-warning:               var(--warning);
+	--color-warning-subtle:        var(--warning-subtle);
+	--text-color-warning:          var(--warning-text);
+	--color-on-warning:            var(--on-warning);
+	--color-danger:                var(--danger);
+	--color-danger-subtle:         var(--danger-subtle);
+	--text-color-danger:           var(--danger-text);
+	--color-on-danger:             var(--on-danger);
+	--color-info:                  var(--info);
+	--color-info-subtle:           var(--info-subtle);
+	--text-color-info:             var(--info-text);
+	--color-on-info:               var(--on-info);
+	--color-hover-overlay:         var(--hover-overlay);
+	--color-overlay:               var(--overlay);
+	--color-selected:              var(--primary-subtle);
+	--placeholder-color-muted:     var(--text-muted);
+}
