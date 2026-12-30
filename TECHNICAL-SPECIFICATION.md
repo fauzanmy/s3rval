@@ -8,7 +8,7 @@
 
 s3rval is a simple web application for managing object storage that is compatible with the S3 API.
 
-The application manages objects within **one bucket and one prefix** set in `.env`. This includes listing, uploading, downloading, deleting and renaming objects, and setting public and private access.
+The application manages objects within **one bucket** set in `.env`, limited to one prefix or, if the prefix is empty, covering the whole bucket. This includes listing, uploading, downloading, deleting and renaming objects, and setting public and private access.
 
 Creating, deleting or switching buckets through the interface is out of scope.
 
@@ -261,7 +261,7 @@ S3_PUBLIC_URL="https://files.example.com"
 | `S3_BUCKET` | Name of the bucket to use |
 | `S3_ENDPOINT` | API endpoint of the S3-compatible storage |
 | `S3_USE_PATH_STYLE_ENDPOINT` | Uses a path-style endpoint |
-| `S3_PREFIX` | Prefix that limits which objects the application manages, required |
+| `S3_PREFIX` | Prefix that limits which objects the application manages. Must be set; an empty value means the whole bucket |
 | `S3_USE_ACL` | Enables or disables ACL operations |
 | `S3_PUBLIC_URL` | Base URL for public access to objects |
 
@@ -333,8 +333,8 @@ The application must not access or modify objects outside the configured prefix.
 
 Rules:
 
-1. `S3_PREFIX` is required. The application refuses to run if it is empty.
-2. The prefix is always matched with a trailing `/`, so `s3rval/` does not let `s3rval-other/` through.
+1. `S3_PREFIX` must be set. If it is set to an empty value (`S3_PREFIX=""`), the application manages the whole bucket. If the variable is missing, the application refuses to run, so that a forgotten setting never opens the whole bucket.
+2. A non-empty prefix is always matched with a trailing `/`, so `s3rval/` does not let `s3rval-other/` through.
 3. The browser only sends keys relative to the prefix. Full keys are built and validated in one place, `ObjectKey`.
 4. A key is rejected if it contains control characters, invalid UTF-8, or empty, `.` or `..` segments, or if it exceeds 1024 bytes. A trailing slash is only accepted for folders.
 
@@ -459,7 +459,7 @@ Do not assume that an ETag is always the MD5 or SHA256 of the object's contents.
 
 Object deletion must be limited to the application's prefix.
 
-Deleting a virtual folder must handle all objects under that folder's prefix. The process runs in stages, with at most 1000 objects per request, until finished. Partial failures must be reported, and a folder is not declared deleted while objects remain. The main prefix cannot be deleted.
+Deleting a virtual folder must handle all objects under that folder's prefix. The process runs in stages, with at most 1000 objects per request, until finished. Partial failures must be reported, and a folder is not declared deleted while objects remain. The main folder, which is the prefix or the bucket root, cannot be deleted.
 
 Each request from the browser deletes one stage, so large folders do not run into PHP's time limit. A folder is only declared deleted after the final listing finds no objects. If the page is closed partway through, objects already deleted are not restored and the deletion can be repeated.
 
@@ -580,7 +580,7 @@ The implementation is considered to meet the specification if:
 4. The repository provides `.env.example` and excludes `.env` from Git.
 5. The website identity can be configured through `.env`, including name, tagline, description, logo, favicon and footer information.
 6. The application can automatically display the copyright with the current year.
-7. The application only manages objects under the configured prefix.
+7. The application only manages objects under the configured prefix, or the whole bucket if the prefix is set to an empty value.
 8. Object listing supports token-based pagination.
 9. Uploads produce private objects by default.
 10. Users can make objects public or private if the provider supports the mechanism.
@@ -593,6 +593,6 @@ The implementation is considered to meet the specification if:
 17. The `public/` directory is the only application directory exposed by the web server.
 18. Bootstrap Icons are used through the SVG Sprite at `public/assets/icons/icons.svg`.
 19. Icons can be referenced with `<use>` pointing to SVG symbols, and support installing the application in a subdirectory.
-20. The application refuses to run if `S3_PREFIX` is empty.
+20. The application refuses to run if `S3_PREFIX` is missing.
 21. Rename preserves the object's ACL status and does not overwrite existing objects.
 22. The release package can run without Node.js and Composer on the server.

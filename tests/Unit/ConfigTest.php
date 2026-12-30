@@ -15,11 +15,16 @@ return [
     'config: valid configuration has no errors' => static fn () => same([], Config::errors(test_config())),
 
     'config: required values cannot be empty' => static function () use ($check): void {
-        foreach (['access_key', 'secret_key', 'region', 'bucket', 'endpoint', 'prefix'] as $key) {
+        foreach (['access_key', 'secret_key', 'region', 'bucket', 'endpoint'] as $key) {
             same(1, $check('s3', $key, ''));
         }
         same(1, $check('auth', 'username', ''));
         same(1, $check('auth', 'password_hash', ''));
+    },
+
+    'config: the prefix can be empty but not missing' => static function () use ($check): void {
+        same(0, $check('s3', 'prefix', ''));
+        same(1, $check('s3', 'prefix', null));
     },
 
     'config: unsafe prefixes are refused' => static function () use ($check): void {

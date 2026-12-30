@@ -29,7 +29,7 @@ final class ConnectionController
                 'Endpoint' => $this->config['endpoint'],
                 'Region' => $this->config['region'],
                 'Bucket' => $this->config['bucket'],
-                'Prefix' => $this->config['prefix'] . '/',
+                'Prefix' => $this->config['prefix'] === '' ? 'None (whole bucket)' : $this->config['prefix'] . '/',
                 'Public URL' => $this->config['public_url'] ?: 'Not set',
                 'ACL' => $this->config['use_acl'] ? 'On' : 'Off',
             ],

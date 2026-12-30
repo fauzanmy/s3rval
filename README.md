@@ -11,7 +11,7 @@ s3rval is a simple web interface for managing files in S3-compatible object stor
 - Upload several files at once with progress per file; large files are sent in parts
 - Create and delete folders, and rename, download and delete files
 - Make files public or private, and copy the public URL
-- Limited to one bucket and one prefix, so other files in the bucket stay out of reach
+- Works in one bucket, either limited to one prefix so other files stay out of reach, or with the whole bucket
 - One admin login with a limit on failed attempts
 - Light and dark theme, usable on phones
 - Runs at a domain root or in a subdirectory
@@ -108,7 +108,7 @@ All settings are in `.env`.
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET` | Access to your storage |
 | `S3_ENDPOINT` | API address of the storage provider |
 | `S3_USE_PATH_STYLE_ENDPOINT` | `true` for most S3-compatible providers |
-| `S3_PREFIX` | Required. s3rval only manages files under this prefix |
+| `S3_PREFIX` | `"uploads"` limits s3rval to that folder. `""` manages the whole bucket, so every existing file can be viewed, renamed and deleted. The line itself cannot be left out |
 | `S3_USE_ACL` | Set to `false` if the provider does not support ACLs. Access can then not be changed in s3rval |
 | `S3_PUBLIC_URL` | Address where public files are opened. This is not the same as `S3_ENDPOINT` |
 | `UPLOAD_MAX_MB` | Largest file size in MB. See [Upload size](#upload-size) |

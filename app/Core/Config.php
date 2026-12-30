@@ -53,8 +53,10 @@ final class Config
         if ($s3['public_url'] !== '' && ! self::isHttpUrl($s3['public_url'])) {
             $errors[] = 'S3_PUBLIC_URL must be empty or a full http:// or https:// URL.';
         }
-        if (! self::isPrefix($s3['prefix'])) {
-            $errors[] = 'S3_PREFIX is required and cannot contain empty, "." or ".." segments.';
+        if ($s3['prefix'] === null) {
+            $errors[] = 'S3_PREFIX is missing. Set it to a folder, or to "" to manage the whole bucket.';
+        } elseif (! self::isPrefix($s3['prefix'])) {
+            $errors[] = 'S3_PREFIX cannot contain empty, "." or ".." segments.';
         }
 
         $booleans = [
@@ -89,7 +91,11 @@ final class Config
 
     private static function isPrefix(string $prefix): bool
     {
-        if ($prefix === '' || preg_match('/^[^\x00-\x1F\x7F]+$/u', $prefix) !== 1) {
+        // Empty means the whole bucket
+        if ($prefix === '') {
+            return true;
+        }
+        if (preg_match('/^[^\x00-\x1F\x7F]+$/u', $prefix) !== 1) {
             return false;
         }
 

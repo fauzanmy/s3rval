@@ -53,6 +53,21 @@ return [
         same(true, str_contains($response->body, '2 items on this page'));
     },
 
+    'files: an empty prefix lists the whole bucket' => static function () use ($open, $object): void {
+        $calls = [];
+        $response = $open('/', [], [[
+            'CommonPrefixes' => [['Prefix' => '2022/'], ['Prefix' => 'arsip/']],
+            'Contents' => [$object('index.html')],
+        ]], $calls, ['prefix' => '']);
+
+        same(200, $response->status);
+        same('', $calls[0]['Prefix']);
+        same(true, str_contains($response->body, 'path=2022%2F'));
+        same(true, str_contains($response->body, 'path=arsip%2F'));
+        same(true, str_contains($response->body, 'key=index.html'));
+        same(true, str_contains($response->body, 'None (whole bucket)'));
+    },
+
     'files: unsupported names are counted, not shown' => static function () use ($open, $object): void {
         $response = $open('/', [], [['Contents' => [$object('s3rval/a//b.txt')]]]);
         same(true, str_contains($response->body, '1 item is hidden'));

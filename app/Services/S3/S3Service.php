@@ -166,7 +166,7 @@ final class S3Service
     {
         try {
             $this->execute('ListObjectsV2', [
-                'Prefix' => $this->config['prefix'] . '/',
+                'Prefix' => (new ObjectKey($this->config['prefix']))->folder(''),
                 'MaxKeys' => 1,
                 '@http' => ['timeout' => 15],
             ]);

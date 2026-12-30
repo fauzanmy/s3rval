@@ -138,6 +138,8 @@ return [
         $calls = [];
         foreach (['', '/', '../', 'a/../../b/'] as $path) {
             same(400, $post('/folders/delete', ['path' => $path], [], $calls, server: $json)->status);
+            // With an empty prefix this would be the whole bucket
+            same(400, $post('/folders/delete', ['path' => $path], [], $calls, s3: ['prefix' => ''], server: $json)->status);
         }
         same([], $calls);
     },

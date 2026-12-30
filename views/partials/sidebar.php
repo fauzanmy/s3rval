@@ -21,7 +21,7 @@
 
         <dl class="sidebar-footer space-y-2 text-xs">
             <div><dt>Bucket</dt><dd class="truncate font-medium text-secondary"><?= e($storage['bucket']) ?></dd></div>
-            <div><dt>Prefix</dt><dd class="truncate font-mono text-secondary"><?= e($storage['prefix']) ?>/</dd></div>
+            <div><dt>Prefix</dt><dd class="truncate font-mono text-secondary"><?= $storage['prefix'] === '' ? 'None (whole bucket)' : e($storage['prefix']) . '/' ?></dd></div>
         </dl>
     </div>
 </aside>

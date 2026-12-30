@@ -9,7 +9,8 @@ return [
     'bucket' => $_ENV['S3_BUCKET'] ?? '',
     'endpoint' => $_ENV['S3_ENDPOINT'] ?? '',
     'path_style' => filter_var($_ENV['S3_USE_PATH_STYLE_ENDPOINT'] ?? true, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE),
-    'prefix' => trim($_ENV['S3_PREFIX'] ?? '', '/'),
+    // Empty means the whole bucket. null (not set at all) is refused by Config, so a forgotten line never opens the bucket
+    'prefix' => isset($_ENV['S3_PREFIX']) ? trim($_ENV['S3_PREFIX'], '/') : null,
     'use_acl' => filter_var($_ENV['S3_USE_ACL'] ?? false, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE),
     'public_url' => rtrim($_ENV['S3_PUBLIC_URL'] ?? '', '/'),
 ];

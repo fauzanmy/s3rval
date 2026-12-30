@@ -8,7 +8,7 @@ use App\Core\HttpException;
 
 /**
  * The only place where full keys are built. Input from the browser is always relative to S3_PREFIX,
- * and every result of the methods here is guaranteed to be under that prefix.
+ * and every result of the methods here is guaranteed to be under that prefix. An empty prefix is the whole bucket.
  */
 final class ObjectKey
 {
@@ -19,7 +19,7 @@ final class ObjectKey
     public function __construct(string $prefix)
     {
         // The trailing slash keeps "s3rval/" from letting "s3rval-other/" through
-        $this->root = $prefix . '/';
+        $this->root = $prefix === '' ? '' : $prefix . '/';
     }
 
     /** Full key of a file. */

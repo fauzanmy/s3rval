@@ -49,4 +49,20 @@ return [
         same(null, $keys->relative('s3rval/a//b.txt'));
         same(null, $keys->relative('s3rval/'));
     },
+
+    'key: an empty prefix covers the whole bucket' => static function () use ($refused): void {
+        $keys = new ObjectKey('');
+        same('', $keys->folder(''));
+        same('2022/', $keys->folder('2022/'));
+        same('2022/a.txt', $keys->object('2022/a.txt'));
+        same('20', $keys->search('', '20'));
+        same('a.txt', $keys->child('', 'a.txt'));
+        same('2022/a.txt', $keys->child('2022/', 'a.txt'));
+        same('2022/', $keys->relative('2022/'));
+        same('a.txt', $keys->relative('a.txt'));
+        same(null, $keys->relative('/a.txt'));
+        foreach (['', '/a', '../a', 'a//b'] as $path) {
+            $refused(static fn (): string => $keys->object($path));
+        }
+    },
 ];
