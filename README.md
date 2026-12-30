@@ -1,3 +1,5 @@
+<img src="public/assets/images/logo.svg" alt="" width="96">
+
 # s3rval
 
 **Manage your S3 files, effortlessly.**
@@ -27,7 +29,7 @@ New files are private by default, and uploads and renames do not replace a file 
 The release zip already contains `vendor/` and the built assets, so the server needs neither Composer nor Node.js.
 
 1. Extract the zip outside the web root.
-2. Point the web server to its `public/` directory only. See [Apache](#apache).
+2. Point the web server to its `public/` directory only. See [Apache](#apache), or [Shared hosting](#shared-hosting) if you cannot change the document root.
 3. Copy `.env.example` to `.env` and fill it in. See [Configuration](#configuration).
 4. Make `storage/cache` and `storage/logs` writable by PHP.
 
@@ -54,6 +56,44 @@ Alias /s3rval /var/www/s3rval/public
 
 On its own domain, use `DocumentRoot /var/www/s3rval/public` instead of the `Alias`.
 
+## Shared hosting
+If your hosting panel (e.g. DirectAdmin or cPanel) lets you set the document root, point it to `s3rval/public` and change nothing else. If it is fixed to `public_html`, keep the application next to it:
+
+```text
+s3.example.com/
+├── public_html/      contents of public/
+│   ├── assets/
+│   ├── .htaccess
+│   ├── .user.ini
+│   └── index.php
+└── s3rval/           everything else
+    ├── .env
+    ├── app/
+    ├── vendor/
+    └── ...
+```
+
+1. Extract the release zip next to `public_html`, not inside it. The zip already contains the `s3rval/` directory.
+2. Move the contents of `s3rval/public/` to `public_html/`, including the hidden files `.htaccess` and `.user.ini`.
+3. In `public_html/index.php`, change
+
+   ```php
+   $root = dirname(__DIR__);
+   ```
+
+   to
+
+   ```php
+   $root = dirname(__DIR__) . '/s3rval';
+   ```
+
+4. Select PHP 8.2 or newer in the panel and enable SSL for the domain.
+5. Continue with step 3 of [Install from a release](#install-from-a-release), with `APP_URL = "https://s3.example.com"`.
+
+If you see "Dependencies are missing", `index.php` cannot find `s3rval/vendor/autoload.php`. Check the change in step 3, that the files are not in `s3rval/s3rval/`, and that `open_basedir` allows access to the `s3rval/` directory.
+
+When updating, repeat steps 2 and 3, because the new `index.php` does not contain the change. Where this README mentions `public/`, use `public_html/`.
+
 ## Configuration
 All settings are in `.env`.
 
@@ -63,7 +103,7 @@ All settings are in `.env`.
 | `APP_URL` | Full address of the application, including the subdirectory |
 | `APP_TIMEZONE` | Time zone for dates, e.g. `Asia/Jakarta` |
 | `APP_DEBUG` | Shows error details in the browser. Keep `false` in production |
-| `SITE_*` | Name, tagline, logo, favicon and footer texts |
+| `SITE_*` | Name, tagline, logo, favicon and footer texts. `SITE_LOGO` and `SITE_FAVICON` take a path under `public/` or a full URL; empty uses the s3rval logo |
 | `AUTH_USERNAME`, `AUTH_PASSWORD_HASH` | The admin login. See below for the hash |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET` | Access to your storage |
 | `S3_ENDPOINT` | API address of the storage provider |

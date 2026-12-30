@@ -217,8 +217,8 @@ SITE_FOOTER_CREDIT=
 | `SITE_NAME` | Name of the website or application |
 | `SITE_TAGLINE` | Tagline or slogan of the website |
 | `SITE_DESCRIPTION` | Short description of the website |
-| `SITE_LOGO` | Location of the website logo, optional |
-| `SITE_FAVICON` | Location of the favicon, optional |
+| `SITE_LOGO` | Path under `public/` or full URL of the logo, optional |
+| `SITE_FAVICON` | Path under `public/` or full URL of the favicon, optional |
 | `SITE_FOOTER_TEXT` | Additional information in the footer |
 | `SITE_COPYRIGHT` | Copyright text |
 | `SITE_FOOTER_CREDIT` | Additional credit or attribution |
@@ -228,7 +228,7 @@ Rules:
 - The website name is displayed as the main identity of the application.
 - The tagline can be displayed below the website name or on the login page.
 - The website description can be used as the metadata description.
-- The logo and favicon are optional.
+- The logo and favicon are optional. If empty, `assets/images/logo.svg` is used.
 - The footer must support copyright information and additional text.
 - `{year}` in `SITE_COPYRIGHT` can be replaced automatically with the current year.
 - Empty configuration values must be handled safely, without leaving distracting blank areas in the interface.
