@@ -1,4 +1,5 @@
 <div class="flex flex-col items-center gap-3 text-center">
+    <?php $logoSize = 'h-16'; ?>
     <?php require __DIR__ . '/../partials/logo.php'; ?>
     <div>
         <h1 class="auth-title"><?= e($site['name']) ?></h1>

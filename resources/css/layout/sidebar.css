@@ -40,10 +40,6 @@
 	@apply flex items-center space-x-4 py-3 px-4;
 }
 
-.sidebar-logo {
-	@apply rounded-full flex items-center bg-brand p-1 text-on-primary;
-}
-
 .sidebar-brand {
 	@apply font-semibold text-lg;
 }
