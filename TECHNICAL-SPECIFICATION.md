@@ -71,6 +71,8 @@ The `public/` directory is the only application directory that the web server ma
 
 The Apache DocumentRoot or Alias must point to the `public/` directory, not to the project root.
 
+Exception for shared hosting where the document root is fixed to `public_html/`: the contents of `public/` may be placed in `public_html/`, with the rest of the application in a directory next to it, outside the web root. Only `$root` in the deployed copy of `index.php` is then changed to point to the application directory; `public/index.php` in the repository stays unchanged. `.env`, `vendor/` and the application source must never be placed inside `public_html/`.
+
 Structure of the public directory:
 
 ```text
