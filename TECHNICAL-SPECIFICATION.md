@@ -501,6 +501,8 @@ Recommended number of objects per page:
 - 50 objects.
 - 100 objects.
 
+The default is 25. The chosen size is remembered in a browser cookie for one year, so it stays after a refresh, in other folders and after logging in again. Values other than these sizes are ignored.
+
 S3 only provides a token for the next page. To support Previous, the token history is stored in the session per folder, search and page size, for at most the last 10 listings. If a token is missing or rejected by the provider, the user returns to the first page.
 
 Objects whose names do not pass the rules in section 5, for example `a//b`, are not displayed. The user is told how many there are.

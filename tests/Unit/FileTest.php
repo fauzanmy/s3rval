@@ -9,7 +9,7 @@ use App\Core\Session;
 use App\Services\AuthService;
 
 /** Sends a request as a logged-in admin. $calls contains the S3 operations that were sent. */
-$open = static function (string $path, array $query, array $responses, array &$calls = [], array $s3 = [], array $server = []): Response {
+$open = static function (string $path, array $query, array $responses, array &$calls = [], array $s3 = [], array $server = [], array $cookies = []): Response {
     $config = test_config();
     $config['s3'] = $s3 + $config['s3'];
     // The hash is regenerated in every config, so the login is repeated without clearing the session
@@ -18,7 +18,7 @@ $open = static function (string $path, array $query, array $responses, array &$c
     $_SESSION['listings'] = $listings;
 
     return (new App($config, new Session(), fake_s3($responses, $calls)))
-        ->handle(new Request('GET', $path, $query, [], $server));
+        ->handle(new Request('GET', $path, $query, [], $server, [], $cookies));
 };
 
 $modified = new DateTimeImmutable('2026-12-29 03:30', new DateTimeZone('UTC'));
@@ -80,20 +80,40 @@ return [
         same(50, $calls[0]['MaxKeys']);
     },
 
+    'files: the chosen page size is remembered' => static function () use ($open): void {
+        $calls = [];
+        $cookie = $open('/', ['size' => '50'], [[]], $calls)->headers['Set-Cookie'];
+        same('s3rval_page_size=50; Path=/s3rval/; Max-Age=31536000; HttpOnly; SameSite=Lax', $cookie);
+
+        $remembered = ['s3rval_page_size' => '50'];
+        $response = $open('/', ['path' => 'images/'], [[]], $calls, cookies: $remembered);
+        same(50, $calls[1]['MaxKeys']);
+        same(false, isset($response->headers['Set-Cookie']));
+        same(true, str_contains($response->body, '<option value="50" selected>'));
+
+        // A new choice wins, including the default size
+        $open('/', ['size' => '25'], [[]], $calls, cookies: $remembered);
+        same(25, $calls[2]['MaxKeys']);
+        // Sizes that are not offered are ignored
+        $response = $open('/', ['size' => '999'], [[]], $calls, cookies: ['s3rval_page_size' => '5000']);
+        same(25, $calls[3]['MaxKeys']);
+        same(false, isset($response->headers['Set-Cookie']));
+    },
+
     'files: paging uses the tokens of the provider' => static function () use ($open): void {
         $calls = [];
         $first = $open('/', [], [['IsTruncated' => true, 'NextContinuationToken' => 'token-2']], $calls);
-        same(true, str_contains($first->body, 'href="/s3rval/?page=2"'));
+        same(true, str_contains($first->body, 'href="/s3rval/?size=25&amp;page=2"'));
         same(false, isset($calls[0]['ContinuationToken']));
 
         $second = $open('/', ['page' => '2'], [['IsTruncated' => false]], $calls);
         same('token-2', $calls[1]['ContinuationToken']);
-        same(true, str_contains($second->body, '<a class="page-link" href="/s3rval/">Previous</a>'));
+        same(true, str_contains($second->body, '<a class="page-link" href="/s3rval/?size=25">Previous</a>'));
 
         // Tokens of another listing are not used
-        same('/s3rval/?path=images%2F', $open('/', ['path' => 'images/', 'page' => '2'], [], $calls)->headers['Location']);
+        same('/s3rval/?path=images%2F&size=25', $open('/', ['path' => 'images/', 'page' => '2'], [], $calls)->headers['Location']);
         // A token rejected by the provider leads back to the first page
-        same('/s3rval/', $open('/', ['page' => '2'], [400], $calls)->headers['Location']);
+        same('/s3rval/?size=25', $open('/', ['page' => '2'], [400], $calls)->headers['Location']);
     },
 
     'files: paths outside the prefix never reach the provider' => static function () use ($open): void {

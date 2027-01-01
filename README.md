@@ -7,7 +7,7 @@
 s3rval is a simple web interface for managing files in S3-compatible object storage. It is a standalone PHP application without a database: everything you see is read directly from your storage.
 
 ## Features
-- Browse folders, search by the start of a name, and page through large folders
+- Browse folders, search by the start of a name, and page through large folders; the chosen page size is remembered
 - Upload several files at once with progress per file; large files are sent in parts
 - Create and delete folders, and rename, download and delete files
 - Make files public or private, and copy the public URL

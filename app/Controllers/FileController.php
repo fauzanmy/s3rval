@@ -19,6 +19,7 @@ use App\Services\UrlService;
 final class FileController
 {
     private const PAGE_SIZES = [25, 50, 100];
+    private const PAGE_SIZE_COOKIE = 's3rval_page_size';
     private const REMEMBERED_LISTINGS = 10;
 
     public function __construct(
@@ -35,8 +36,8 @@ final class FileController
     {
         $path = $request->query('path');
         $query = $request->query('q');
-        $size = (int) $request->query('size');
-        $size = in_array($size, self::PAGE_SIZES, true) ? $size : self::PAGE_SIZES[0];
+        $chosenSize = $this->pageSize($request->query('size'));
+        $size = $chosenSize ?? $this->pageSize($request->cookie(self::PAGE_SIZE_COOKIE)) ?? self::PAGE_SIZES[0];
         $page = max(1, (int) $request->query('page'));
 
         // S3 only provides the token of the next page, so the token of each page is kept in the session
@@ -71,7 +72,7 @@ final class FileController
 
         $breadcrumbs = $this->breadcrumbs($path);
 
-        return Response::html($this->view->render('files/index', [
+        $response = Response::html($this->view->render('files/index', [
             'title' => $breadcrumbs === [] ? 'All files' : end($breadcrumbs)['name'],
             'path' => $path,
             'breadcrumbs' => $breadcrumbs,
@@ -85,6 +86,8 @@ final class FileController
             'previousUrl' => $page > 1 ? $this->listUrl($path, $query, $size, $page - 1) : null,
             'nextUrl' => $result['next'] !== null ? $this->listUrl($path, $query, $size, $page + 1) : null,
         ]));
+
+        return $chosenSize === null ? $response : $response->withHeaders(['Set-Cookie' => $this->pageSizeCookie($chosenSize)]);
     }
 
     public function show(Request $request): Response
@@ -242,12 +245,25 @@ final class FileController
         }
     }
 
+    private function pageSize(string $value): ?int
+    {
+        return in_array((int) $value, self::PAGE_SIZES, true) ? (int) $value : null;
+    }
+
+    /** Remembers the chosen page size for a year, also after logout. */
+    private function pageSizeCookie(int $size): string
+    {
+        $secure = str_starts_with(strtolower($_ENV['APP_URL'] ?? ''), 'https://') ? '; Secure' : '';
+
+        return self::PAGE_SIZE_COOKIE . '=' . $size . '; Path=' . url() . '; Max-Age=31536000; HttpOnly; SameSite=Lax' . $secure;
+    }
+
     private function listUrl(string $path, string $query, int $size, int $page = 1): string
     {
         return url('', array_filter([
             'path' => $path,
             'q' => $query,
-            'size' => $size === self::PAGE_SIZES[0] ? null : $size,
+            'size' => $size,
             'page' => $page === 1 ? null : $page,
         ], static fn (string|int|null $value): bool => $value !== null && $value !== ''));
     }

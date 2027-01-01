@@ -14,6 +14,7 @@ final class Request
      * @param array<string, mixed> $post
      * @param array<string, mixed> $server
      * @param array<string, array{name: string, tmp_name: string, size: int, error: int}> $files
+     * @param array<string, mixed> $cookies
      */
     public function __construct(
         string $method,
@@ -22,6 +23,7 @@ final class Request
         private readonly array $post = [],
         private readonly array $server = [],
         private readonly array $files = [],
+        private readonly array $cookies = [],
     ) {
         $method = strtoupper($method);
         $this->method = $method === 'HEAD' ? 'GET' : $method;
@@ -46,6 +48,7 @@ final class Request
             $_POST,
             $_SERVER,
             $files,
+            $_COOKIE,
         );
     }
 
@@ -60,6 +63,13 @@ final class Request
     public function post(string $key, string $default = ''): string
     {
         $value = $this->post[$key] ?? null;
+
+        return is_string($value) ? $value : $default;
+    }
+
+    public function cookie(string $key, string $default = ''): string
+    {
+        $value = $this->cookies[$key] ?? null;
 
         return is_string($value) ? $value : $default;
     }

@@ -50,7 +50,8 @@ final class Response
         http_response_code($this->status);
         header_remove('X-Powered-By');
         foreach ($this->headers as $name => $value) {
-            header($name . ': ' . $value);
+            // Set-Cookie is added, so that it does not replace the session cookie
+            header($name . ': ' . $value, $name !== 'Set-Cookie');
         }
 
         echo $this->body;

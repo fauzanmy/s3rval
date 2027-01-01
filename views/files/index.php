@@ -31,7 +31,7 @@ $isEmpty = $folders === [] && $files === [];
             </div>
             <div>
                 <label class="sr-only" for="page-size">Items per page</label>
-                <select class="form-control" id="page-size" name="size">
+                <select class="form-control" id="page-size" name="size" data-auto-submit>
                     <?php foreach ([25, 50, 100] as $size): ?>
                     <option value="<?= $size ?>"<?= $size === $pageSize ? ' selected' : '' ?>><?= $size ?> per page</option>
                     <?php endforeach; ?>
