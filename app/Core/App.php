@@ -56,7 +56,7 @@ final class App
             $response = $this->error($request, 500, 'Something went wrong. Details are in the application log.' . $detail);
         }
 
-        return $response->withHeaders($this->securityHeaders());
+        return $response->withHeaders($this->securityHeaders($response->imageOrigin));
     }
 
     private function dispatch(Request $request): Response
@@ -149,7 +149,7 @@ final class App
     }
 
     /** @return array<string, string> */
-    private function securityHeaders(): array
+    private function securityHeaders(?string $imageOrigin): array
     {
         // The logo and favicon may be on another domain
         $images = ["'self'", 'data:'];
@@ -157,6 +157,10 @@ final class App
             if (preg_match('~^https?://[a-z0-9.-]+(:\d+)?(?=/|$)~i', $this->config['app']['site'][$key], $origin) === 1) {
                 $images[] = $origin[0];
             }
+        }
+        // Image previews come straight from the storage provider, only on pages that show them
+        if ($imageOrigin !== null) {
+            $images[] = $imageOrigin;
         }
 
         return [

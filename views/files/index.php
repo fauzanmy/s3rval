@@ -2,6 +2,7 @@
 /**
  * Data: $path, $breadcrumbs, $folders [name, path], $files [name, key, size, modified (DateTimeInterface)],
  * $skipped (number of items with an unsupported name), $query, $pageSize, $previousUrl, $nextUrl,
+ * $viewMode ('list' or 'grid'), $viewUrls [list, grid]; in the grid, files also have preview (image URL or null),
  * $uploadLimit and $uploadPartSize (bytes), $csrfToken.
  * All paths and keys are relative to S3_PREFIX.
  */
@@ -41,67 +42,14 @@ $isEmpty = $folders === [] && $files === [];
             <?php if ($query !== ''): ?>
             <a class="btn btn-neutral btn-ghost h-10" href="<?= e(url('', ['path' => $path, 'size' => $pageSize])) ?>">Clear search</a>
             <?php endif; ?>
+            <div class="ml-auto flex gap-1" role="group" aria-label="View">
+                <?php foreach (['list' => ['List', 'list'], 'grid' => ['Grid', 'grid']] as $mode => [$label, $symbol]): ?>
+                <a class="btn <?= $mode === $viewMode ? 'btn-primary btn-subtle' : 'btn-neutral btn-ghost' ?> btn-square h-10" href="<?= e($viewUrls[$mode]) ?>"<?= $mode === $viewMode ? ' aria-current="true"' : '' ?> title="<?= $label ?> view" aria-label="<?= $label ?> view"><?= icon($symbol) ?></a>
+                <?php endforeach; ?>
+            </div>
         </form>
 
-        <div class="table-wrap table-hover">
-            <table>
-                <caption class="sr-only">Folders and files in <?= e($title) ?></caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col" class="hidden text-right sm:table-cell">Size</th>
-                        <th scope="col" class="hidden md:table-cell">Modified</th>
-                        <th scope="col" class="w-0"><span class="sr-only">Actions</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($folders as $folder): ?>
-                    <tr>
-                        <td>
-                            <a class="flex items-center gap-3 font-medium hover:text-link hover:underline" href="<?= e(url('', ['path' => $folder['path']])) ?>">
-                                <?= icon('folder', 'size-5 text-link') ?>
-                                <span class="break-all"><?= e($folder['name']) ?></span>
-                            </a>
-                        </td>
-                        <td class="cell-muted hidden text-right sm:table-cell">–</td>
-                        <td class="cell-muted hidden md:table-cell">–</td>
-                        <td>
-                            <div class="flex justify-end">
-                                <button class="btn btn-danger btn-ghost btn-sm btn-square toggle-button" type="button" data-target="delete-folder-modal" data-fill="<?= json_attr($folder) ?>" aria-expanded="false" aria-controls="delete-folder-modal" aria-label="Delete folder <?= e($folder['name']) ?>"><?= icon('trash') ?></button>
-                            </div>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-
-                    <?php foreach ($files as $file): ?>
-                    <?php $fill = json_attr(['key' => $file['key'], 'name' => $file['name']]); ?>
-                    <tr>
-                        <td>
-                            <a class="flex items-center gap-3 font-medium hover:text-link hover:underline" href="<?= e(url('files/show', ['key' => $file['key']])) ?>">
-                                <?= icon(file_icon($file['name']), 'size-5 text-muted') ?>
-                                <span class="break-all"><?= e($file['name']) ?></span>
-                            </a>
-                            <p class="mt-1 pl-8 text-xs text-muted sm:hidden"><?= e(format_bytes($file['size'])) ?></p>
-                        </td>
-                        <td class="cell-muted hidden whitespace-nowrap text-right tabular-nums sm:table-cell"><?= e(format_bytes($file['size'])) ?></td>
-                        <td class="cell-muted hidden whitespace-nowrap md:table-cell"><time datetime="<?= e($file['modified']->format(DATE_ATOM)) ?>"><?= e($file['modified']->format('d M Y, H:i')) ?></time></td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                <button class="btn btn-neutral btn-ghost btn-sm btn-square" type="button" data-copy-url="<?= e(url('files/url', ['key' => $file['key']])) ?>" title="Copy URL" aria-label="Copy URL of <?= e($file['name']) ?>"><?= icon('link-45deg') ?></button>
-                                <a class="btn btn-neutral btn-ghost btn-sm btn-square" href="<?= e(url('files/download', ['key' => $file['key']])) ?>" aria-label="Download <?= e($file['name']) ?>"><?= icon('download') ?></a>
-                                <button class="btn btn-neutral btn-ghost btn-sm btn-square toggle-button" type="button" data-target="rename-modal" data-fill="<?= $fill ?>" aria-expanded="false" aria-controls="rename-modal" aria-label="Rename <?= e($file['name']) ?>"><?= icon('pencil') ?></button>
-                                <button class="btn btn-danger btn-ghost btn-sm btn-square toggle-button" type="button" data-target="delete-modal" data-fill="<?= $fill ?>" aria-expanded="false" aria-controls="delete-modal" aria-label="Delete <?= e($file['name']) ?>"><?= icon('trash') ?></button>
-                            </div>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-
-                    <?php if ($isEmpty): ?>
-                    <tr><td class="table-empty" colspan="4"><?= $query !== '' ? 'No names in this folder start with “' . e($query) . '”.' : 'This folder is empty.' ?></td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+        <?php require __DIR__ . '/partials/' . ($viewMode === 'grid' ? 'grid' : 'list') . '.php'; ?>
 
         <?php if ($skipped > 0): ?>
         <div class="alert alert-warning" role="status">

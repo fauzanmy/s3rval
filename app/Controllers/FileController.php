@@ -20,6 +20,8 @@ final class FileController
 {
     private const PAGE_SIZES = [25, 50, 100];
     private const PAGE_SIZE_COOKIE = 's3rval_page_size';
+    private const VIEWS = ['list', 'grid'];
+    private const VIEW_COOKIE = 's3rval_view';
     private const REMEMBERED_LISTINGS = 10;
 
     public function __construct(
@@ -38,6 +40,8 @@ final class FileController
         $query = $request->query('q');
         $chosenSize = $this->pageSize($request->query('size'));
         $size = $chosenSize ?? $this->pageSize($request->cookie(self::PAGE_SIZE_COOKIE)) ?? self::PAGE_SIZES[0];
+        $chosenView = $this->viewMode($request->query('view'));
+        $viewMode = $chosenView ?? $this->viewMode($request->cookie(self::VIEW_COOKIE)) ?? self::VIEWS[0];
         $page = max(1, (int) $request->query('page'));
 
         // S3 only provides the token of the next page, so the token of each page is kept in the session
@@ -70,6 +74,21 @@ final class FileController
         $history[$listing] = $tokens;
         $this->session->set('listings', array_slice($history, -self::REMEMBERED_LISTINGS, null, true));
 
+        $files = $result['files'];
+        $imageOrigin = null;
+        if ($viewMode === 'grid') {
+            foreach ($files as $i => $file) {
+                $preview = $this->objects->previewUrl($file['key'], $file['size']);
+                $files[$i]['preview'] = $preview;
+                $imageOrigin ??= $preview === null ? null : $this->urls->origin($preview);
+            }
+        }
+
+        $viewUrls = [];
+        foreach (self::VIEWS as $mode) {
+            $viewUrls[$mode] = $this->listUrl($path, $query, $size, $page, $mode);
+        }
+
         $breadcrumbs = $this->breadcrumbs($path);
 
         $response = Response::html($this->view->render('files/index', [
@@ -77,17 +96,31 @@ final class FileController
             'path' => $path,
             'breadcrumbs' => $breadcrumbs,
             'folders' => $result['folders'],
-            'files' => $result['files'],
+            'files' => $files,
             'skipped' => $result['skipped'],
             'query' => $query,
             'pageSize' => $size,
+            'viewMode' => $viewMode,
+            'viewUrls' => $viewUrls,
             'uploadLimit' => $this->uploads->limit(),
             'uploadPartSize' => $this->uploads->partSize(),
             'previousUrl' => $page > 1 ? $this->listUrl($path, $query, $size, $page - 1) : null,
             'nextUrl' => $result['next'] !== null ? $this->listUrl($path, $query, $size, $page + 1) : null,
         ]));
 
-        return $chosenSize === null ? $response : $response->withHeaders(['Set-Cookie' => $this->pageSizeCookie($chosenSize)]);
+        if ($imageOrigin !== null) {
+            $response = $response->withImageOrigin($imageOrigin);
+        }
+
+        $cookies = [];
+        if ($chosenSize !== null) {
+            $cookies[] = $this->cookie(self::PAGE_SIZE_COOKIE, (string) $chosenSize);
+        }
+        if ($chosenView !== null) {
+            $cookies[] = $this->cookie(self::VIEW_COOKIE, $chosenView);
+        }
+
+        return $cookies === [] ? $response : $response->withHeaders(['Set-Cookie' => $cookies]);
     }
 
     public function show(Request $request): Response
@@ -250,21 +283,27 @@ final class FileController
         return in_array((int) $value, self::PAGE_SIZES, true) ? (int) $value : null;
     }
 
-    /** Remembers the chosen page size for a year, also after logout. */
-    private function pageSizeCookie(int $size): string
+    private function viewMode(string $value): ?string
+    {
+        return in_array($value, self::VIEWS, true) ? $value : null;
+    }
+
+    /** Remembers a display choice for a year, also after logout. */
+    private function cookie(string $name, string $value): string
     {
         $secure = str_starts_with(strtolower($_ENV['APP_URL'] ?? ''), 'https://') ? '; Secure' : '';
 
-        return self::PAGE_SIZE_COOKIE . '=' . $size . '; Path=' . url() . '; Max-Age=31536000; HttpOnly; SameSite=Lax' . $secure;
+        return $name . '=' . $value . '; Path=' . url() . '; Max-Age=31536000; HttpOnly; SameSite=Lax' . $secure;
     }
 
-    private function listUrl(string $path, string $query, int $size, int $page = 1): string
+    private function listUrl(string $path, string $query, int $size, int $page = 1, ?string $viewMode = null): string
     {
         return url('', array_filter([
             'path' => $path,
             'q' => $query,
             'size' => $size,
             'page' => $page === 1 ? null : $page,
+            'view' => $viewMode,
         ], static fn (string|int|null $value): bool => $value !== null && $value !== ''));
     }
 

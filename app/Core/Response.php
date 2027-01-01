@@ -6,11 +6,15 @@ namespace App\Core;
 
 final class Response
 {
-    /** @param array<string, string> $headers */
+    /**
+     * @param array<string, string|list<string>> $headers A list sends the header once per value, e.g. Set-Cookie.
+     * @param string|null $imageOrigin Extra origin this page may load images from. App adds it to the CSP.
+     */
     public function __construct(
         public readonly string $body = '',
         public readonly int $status = 200,
         public readonly array $headers = [],
+        public readonly ?string $imageOrigin = null,
     ) {
     }
 
@@ -39,19 +43,26 @@ final class Response
         return new self('', 303, ['Location' => $location]);
     }
 
-    /** @param array<string, string> $headers */
+    /** @param array<string, string|list<string>> $headers */
     public function withHeaders(array $headers): self
     {
-        return new self($this->body, $this->status, $this->headers + $headers);
+        return new self($this->body, $this->status, $this->headers + $headers, $this->imageOrigin);
+    }
+
+    public function withImageOrigin(string $origin): self
+    {
+        return new self($this->body, $this->status, $this->headers, $origin);
     }
 
     public function send(): void
     {
         http_response_code($this->status);
         header_remove('X-Powered-By');
-        foreach ($this->headers as $name => $value) {
-            // Set-Cookie is added, so that it does not replace the session cookie
-            header($name . ': ' . $value, $name !== 'Set-Cookie');
+        foreach ($this->headers as $name => $values) {
+            foreach ((array) $values as $value) {
+                // Set-Cookie is added, so that it does not replace the session cookie
+                header($name . ': ' . $value, $name !== 'Set-Cookie');
+            }
         }
 
         echo $this->body;

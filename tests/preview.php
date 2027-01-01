@@ -5,7 +5,7 @@
  *
  *   php -S localhost:8080 -t public tests/preview.php
  *
- * Pages: /  /?path=empty/  /files/show?key=public  /files/show?key=private  /login  /connection  /connection?fail=1
+ * Pages: /  /?view=grid  /?path=empty/  /files/show?key=public  /files/show?key=private  /login  /connection  /connection?fail=1
  */
 
 declare(strict_types=1);
@@ -91,8 +91,10 @@ if ($route === '/login') {
         foreach (['documents', 'empty', 'images'] as $name) {
             $folders[] = ['name' => $name, 'path' => $name . '/'];
         }
-        foreach (['annual-report-2026.pdf' => 4_812_000, 'backup.zip' => 734_003_200, 'intro.mp4' => 58_720_256, 'notes.txt' => 812, 'photo.jpg' => 2_480_133, '<b>"quoted" & \'odd\'</b>.txt' => 0] as $name => $size) {
-            $files[] = ['name' => $name, 'key' => $name, 'size' => $size, 'modified' => $modified];
+        foreach (['annual-report-2026.pdf' => 4_812_000, 'backup.zip' => 734_003_200, 'broken.png' => 5_120, 'budget.xlsx' => 24_000, 'index.html' => 900, 'intro.mp4' => 58_720_256, 'letter.docx' => 18_000, 'notes.txt' => 812, 'photo.jpg' => 2_480_133, 'slides.pptx' => 90_000, 'song.mp3' => 4_000_000, '<b>"quoted" & \'odd\'</b>.txt' => 0] as $name => $size) {
+            // broken.png shows what happens when an image cannot be loaded
+            $preview = ['photo.jpg' => '/assets/images/logo.svg', 'broken.png' => '/missing.png'][$name] ?? null;
+            $files[] = ['name' => $name, 'key' => $name, 'size' => $size, 'modified' => $modified, 'preview' => $preview];
         }
     }
 
@@ -105,6 +107,8 @@ if ($route === '/login') {
         'skipped' => 0,
         'query' => '',
         'pageSize' => 25,
+        'viewMode' => ($_GET['view'] ?? '') === 'grid' ? 'grid' : 'list',
+        'viewUrls' => ['list' => url('', ['path' => $path]), 'grid' => url('', ['path' => $path, 'view' => 'grid'])],
         'previousUrl' => null,
         'nextUrl' => $path === '' ? url('', ['page' => 2]) : null,
         'uploadLimit' => 2 * 1024 ** 3,

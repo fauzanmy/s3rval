@@ -8,6 +8,7 @@ s3rval is a simple web interface for managing files in S3-compatible object stor
 
 ## Features
 - Browse folders, search by the start of a name, and page through large folders; the chosen page size is remembered
+- Switch between a list and a grid with image previews and icons per file type
 - Upload several files at once with progress per file; large files are sent in parts
 - Create and delete folders, and rename, download and delete files
 - Make files public or private, and copy the public URL
@@ -123,6 +124,11 @@ If a setting is missing or wrong, the application lists what to fix instead of s
 
 ### Public and private files
 s3rval sets the ACL of a file and reads it back before reporting success. A bucket policy can still make a file with a private ACL public, so check the policy at your provider as well.
+
+### Image previews
+The grid view loads images straight from `S3_ENDPOINT` with signed URLs that work for 1 hour, also for private files. Anyone who gets such a URL can open that image until it expires.
+
+s3rval does not create small thumbnails: the original files are loaded, each when it is scrolled into view. This uses traffic at your provider. Images over 10 MB and other files show an icon.
 
 ### Upload size
 `UPLOAD_MAX_MB` sets the largest file. Files over 16 MB are sent in parts, so PHP's own limits do not have to match the file size. They only have to allow parts of at least 5 MB: `public/.user.ini` (PHP-FPM, CGI) and `public/.htaccess` (mod_php) set 20 MB. If the upload window still shows a small limit such as 2 MB, raise `upload_max_filesize` and `post_max_size` in `php.ini` or your hosting panel. With nginx, also set `client_max_body_size 21m`.

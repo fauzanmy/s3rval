@@ -21,4 +21,12 @@ final class UrlService
 
         return $this->publicUrl === '' ? null : $this->publicUrl . '/' . implode('/', $segments);
     }
+
+    /** Scheme, host and port of a URL, as used in the Content-Security-Policy. */
+    public function origin(string $url): string
+    {
+        $parts = parse_url($url);
+
+        return $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    }
 }

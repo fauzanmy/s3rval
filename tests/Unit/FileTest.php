@@ -83,7 +83,7 @@ return [
     'files: the chosen page size is remembered' => static function () use ($open): void {
         $calls = [];
         $cookie = $open('/', ['size' => '50'], [[]], $calls)->headers['Set-Cookie'];
-        same('s3rval_page_size=50; Path=/s3rval/; Max-Age=31536000; HttpOnly; SameSite=Lax', $cookie);
+        same(['s3rval_page_size=50; Path=/s3rval/; Max-Age=31536000; HttpOnly; SameSite=Lax'], $cookie);
 
         $remembered = ['s3rval_page_size' => '50'];
         $response = $open('/', ['path' => 'images/'], [[]], $calls, cookies: $remembered);
@@ -97,6 +97,55 @@ return [
         // Sizes that are not offered are ignored
         $response = $open('/', ['size' => '999'], [[]], $calls, cookies: ['s3rval_page_size' => '5000']);
         same(25, $calls[3]['MaxKeys']);
+        same(false, isset($response->headers['Set-Cookie']));
+    },
+
+    'files: the grid shows small images from signed URLs and icons for the rest' => static function () use ($open, $object): void {
+        $calls = [];
+        $response = $open('/', ['view' => 'grid'], [['Contents' => [
+            $object('s3rval/a b.JPG'),
+            $object('s3rval/empty.png', 0),
+            $object('s3rval/huge.png', 10 * 1024 * 1024 + 1),
+            $object('s3rval/report.pdf'),
+        ]]], $calls);
+
+        same(200, $response->status);
+        // Signed locally: the listing is the only request
+        same(1, count($calls));
+        same(1, preg_match_all('/<img src="([^"]+)"[^>]* data-preview>/', $response->body, $images));
+        $url = html_entity_decode($images[1][0]);
+        same(true, str_starts_with($url, 'https://s3.example.com/test-bucket/s3rval/a%20b.JPG?'));
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        same('3600', $query['X-Amz-Expires']);
+        same(false, str_contains($response->body, 'test-secret'));
+        same(true, str_contains($response->body, '#file-earmark-pdf'));
+        same(true, str_contains($response->headers['Content-Security-Policy'], "img-src 'self' data: https://s3.example.com;"));
+    },
+
+    'files: the list has no previews and a strict image policy' => static function () use ($open, $object): void {
+        $response = $open('/', [], [['Contents' => [$object('s3rval/a.jpg')]]]);
+        same(false, str_contains($response->body, 'data-preview'));
+        same(true, str_contains($response->headers['Content-Security-Policy'], "img-src 'self' data:;"));
+    },
+
+    'files: the chosen view is remembered' => static function () use ($open, $object): void {
+        $calls = [];
+        $listing = [['Contents' => [$object('s3rval/a.jpg')]]];
+        $response = $open('/', ['size' => '50', 'view' => 'grid'], $listing, $calls);
+        same([
+            's3rval_page_size=50; Path=/s3rval/; Max-Age=31536000; HttpOnly; SameSite=Lax',
+            's3rval_view=grid; Path=/s3rval/; Max-Age=31536000; HttpOnly; SameSite=Lax',
+        ], $response->headers['Set-Cookie']);
+
+        $remembered = ['s3rval_view' => 'grid'];
+        $response = $open('/', [], $listing, $calls, cookies: $remembered);
+        same(true, str_contains($response->body, 'data-preview'));
+        same(false, isset($response->headers['Set-Cookie']));
+
+        same(false, str_contains($open('/', ['view' => 'list'], $listing, $calls, cookies: $remembered)->body, 'data-preview'));
+        // Unknown views are ignored
+        $response = $open('/', ['view' => 'other'], $listing, $calls, cookies: ['s3rval_view' => 'other']);
+        same(false, str_contains($response->body, 'data-preview'));
         same(false, isset($response->headers['Set-Cookie']));
     },
 

@@ -9,6 +9,10 @@ use App\Core\HttpException;
 final class S3ObjectService
 {
     private const ACLS = ['public' => 'public-read', 'private' => 'private'];
+    /** Image types that browsers can display. */
+    private const PREVIEW_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'];
+    /** Previews load the original file, so larger images only get an icon. */
+    private const PREVIEW_MAX_SIZE = 10 * 1024 * 1024;
     private const ALL_USERS = 'http://acs.amazonaws.com/groups/global/AllUsers';
 
     public function __construct(
@@ -180,5 +184,20 @@ final class S3ObjectService
             'Key' => $this->keys->object($key),
             'ResponseContentDisposition' => 'attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($name),
         ], '+5 minutes');
+    }
+
+    /**
+     * Signed URL for an <img> in the grid. It lasts longer than a download URL, because images load when scrolled to.
+     *
+     * @return string|null null if the file is not an image that can be shown, or is too large.
+     */
+    public function previewUrl(string $key, int $size): ?string
+    {
+        $type = strtolower(pathinfo(ObjectKey::name($key), PATHINFO_EXTENSION));
+        if (! in_array($type, self::PREVIEW_TYPES, true) || $size < 1 || $size > self::PREVIEW_MAX_SIZE) {
+            return null;
+        }
+
+        return $this->s3->signedUrl('GetObject', ['Key' => $this->keys->object($key)], '+1 hour');
     }
 }

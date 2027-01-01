@@ -1,6 +1,6 @@
 # s3rval — Technical Specification
 
-**Revision:** 4  
+**Revision:** 5  
 **Status:** Draft  
 **Project:** s3rval — Manage your S3 files, effortlessly
 
@@ -145,6 +145,7 @@ The interface uses the Tailmind template (MIT). Only the CSS and JavaScript that
 
 - It has a dashboard layout: sidebar, header and main panel. The main page contains the file browser, without a statistics page.
 - Pages: login, file list and file details.
+- The file list can be shown as a list or as a grid (see 9.1).
 - Upload, new folder, rename, delete and access changes use modals. Delete and access changes always ask for a confirmation that names the object. The upload modal is not closed by a click outside it; only by a close button or Escape.
 - The primary colour is `#CEA563`, from the base colour of a serval's coat. Neutrals and status colours are matched to its warm tone. Because this gold is too light for text on white, link text uses the darker `link` token and labels on gold use `on-primary`.
 - Colours are only changed through the tokens in `resources/css/theme/semantic.css`. The dark and light themes follow the system and can be switched by the user.
@@ -361,6 +362,8 @@ Public URLs are only displayed for objects that have been successfully made publ
 
 Private objects are downloaded through a short-lived temporary signed URL created after authentication, with `Content-Disposition: attachment`. The URL is valid for 5 minutes for starting the download, and contains the access key ID but not the secret key. Files are not streamed through PHP, and object contents are never rendered on the application's origin.
 
+Image previews in the grid view (see 9.1) use a separate signed URL without `Content-Disposition`, valid for 1 hour because images load only when scrolled to. They are created after authentication, only for images on the page being displayed, and only used in `<img>`, so the browser loads them from the provider's origin. Anyone who has the URL can open that image until it expires. A preview does not say whether an object is public.
+
 The `Copy URL` button is available in the file list and file details, before the Download button. When clicked, `GET /files/url?key=` checks the object's status:
 
 - Public ACL: the URL from `S3_PUBLIC_URL` is returned and copied.
@@ -509,6 +512,17 @@ Objects whose names do not pass the rules in section 5, for example `a//b`, are 
 
 S3 does not provide global SQL-like sorting across all objects. Sorting can be applied to the page being displayed. The initial search is limited to the current folder and matches the start of names, because S3 only provides searching by prefix.
 
+### 9.1 List and Grid View
+
+The file list can be displayed as a list (the default) or a grid. Both show the same page of the same listing and offer the same actions. The choice is remembered in a browser cookie for one year, like the page size. Unknown values are ignored.
+
+In the grid:
+
+- JPG, PNG, GIF, WebP, AVIF and SVG files of at most 10 MB show the image itself, through a signed URL (see 6.2).
+- Other files, larger images and images that cannot be loaded show an icon for their type, based on the file name extension.
+- The original files are loaded, with `loading="lazy"`. Thumbnails are not generated.
+- Creating the URLs does not send requests to the provider.
+
 ## 10. Application Architecture
 
 ```text
@@ -537,7 +551,7 @@ app/
 | `S3Service` | The only caller of the S3 client, including translation of provider errors |
 | `StorageException` | Provider errors with messages that are safe to display |
 | `S3BrowserService` | Listing and pagination |
-| `S3ObjectService` | Details, download, rename, delete and ACL |
+| `S3ObjectService` | Details, download, image previews, rename, delete and ACL |
 | `S3UploadService` | File upload |
 | `S3FolderService` | Virtual folder operations |
 
@@ -547,7 +561,7 @@ Rules:
 - The Connection page tests the connection by reading at most one object under the prefix, without changing the storage. The access key is not displayed.
 - Error details are logged in `storage/logs/app.log`, without credentials.
 - No interfaces or provider abstractions before there is a real need.
-- Image processing is out of scope for v1.
+- Image processing is out of scope for v1, including generating thumbnails.
 - Classes are created when their feature is being built, not as empty skeletons.
 
 ## 11. Security Requirements
@@ -555,6 +569,7 @@ Rules:
 - The secret key must not be sent to the browser.
 - The `.env` file must not be publicly accessible.
 - All output is escaped, and the application sends the `Content-Security-Policy` and `X-Content-Type-Options` headers and forbids framing.
+- `img-src` in the `Content-Security-Policy` only allows the storage provider's origin on grid pages that contain image previews. No other directive allows that origin.
 - All object management operations must pass through application authentication.
 - Object keys must be validated before use.
 - Operations must be limited to `S3_PREFIX`.
@@ -598,3 +613,4 @@ The implementation is considered to meet the specification if:
 20. The application refuses to run if `S3_PREFIX` is missing.
 21. Rename preserves the object's ACL status and does not overwrite existing objects.
 22. The release package can run without Node.js and Composer on the server.
+23. The grid view shows image previews, including of private objects, without making them public or streaming them through PHP.

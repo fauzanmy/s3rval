@@ -10,6 +10,9 @@
  *
  * media-grid:      responsive thumbnail grid. media-item[data-selected] shows a selected ring.
  * media-thumb:     square box on surface-muted (media-thumb-video for 16:9); an <img> fills it.
+ *                  An icon after the <img> only shows when there is no image.
+ * media-link:      link around the thumbnail and caption.
+ * media-actions:   row of small buttons below an item.
  * media-object:    picture or avatar beside text (comments, activity, list rows).
  * avatar-initials: round initials on primary-subtle; avatar-group overlaps several.
  * media-embed:     16:9 box for a video or an <iframe>.
@@ -22,7 +25,7 @@
 
 /* Grid of thumbnails */
 .media-grid {
-	@apply grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6;
+	@apply grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6;
 }
 
 .media-item {
@@ -46,8 +49,22 @@
 	@apply size-8;
 }
 
+.media-thumb img ~ .icon {
+	@apply hidden;
+}
+
+.media-link {
+	@apply block space-y-2 rounded-lg
+	hover:text-link hover:underline
+	focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
+}
+
+.media-actions {
+	@apply flex flex-wrap gap-1;
+}
+
 .media-caption {
-	@apply truncate text-xs text-secondary;
+	@apply block truncate text-xs text-secondary;
 }
 
 .media-meta {

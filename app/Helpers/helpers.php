@@ -56,9 +56,15 @@ if (! function_exists('file_icon')) {
     function file_icon(string $name): string
     {
         return match (strtolower(pathinfo($name, PATHINFO_EXTENSION))) {
-            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif' => 'image',
-            'mp4', 'webm', 'mov', 'mkv', 'mp3', 'wav', 'ogg' => 'play-fill',
+            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'heic', 'bmp', 'ico', 'tif', 'tiff' => 'image',
+            'mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v' => 'file-earmark-play',
+            'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac' => 'file-earmark-music',
             'zip', 'rar', '7z', 'tar', 'gz' => 'archive',
+            'pdf' => 'file-earmark-pdf',
+            'doc', 'docx', 'odt', 'rtf' => 'file-earmark-word',
+            'xls', 'xlsx', 'ods', 'csv' => 'file-earmark-spreadsheet',
+            'ppt', 'pptx', 'odp' => 'file-earmark-slides',
+            'html', 'css', 'js', 'ts', 'json', 'xml', 'php', 'py', 'sh', 'sql', 'yml', 'yaml' => 'file-earmark-code',
             default => 'file-earmark-text',
         };
     }
